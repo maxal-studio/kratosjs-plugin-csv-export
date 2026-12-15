@@ -19,6 +19,13 @@ function escapeCsvField(value: unknown): string {
 		str = String(value);
 	}
 
+	// Formula injection: Excel, Sheets and LibreOffice run a text cell that starts with
+	// = + - @ (or a tab / carriage return) as a formula, e.g. a customer named
+	// "=HYPERLINK(...)". A leading apostrophe makes it plain text. Numbers stay as they are.
+	if (typeof value !== 'number' && /^[=+\-@\t\r]/.test(str) && !/^[-+]?\d+(\.\d+)?$/.test(str)) {
+		str = `'${str}`;
+	}
+
 	if (/[",\n\r]/.test(str)) {
 		return `"${str.replace(/"/g, '""')}"`;
 	}

@@ -34,6 +34,26 @@ describe('csvExporter', () => {
 		expect(content).toBe('Name,Email\n,"{""primary"":""x@y.z""}"\n');
 	});
 
+	it('neutralises cells a spreadsheet would run as a formula', () => {
+		const { content } = csvExporter(
+			[
+				{ name: '=HYPERLINK("http://evil.example","x")', email: '@SUM(A1)' },
+				{ name: '+1+2', email: '-2+3' },
+				{ name: '\tcmd', email: 'plain' },
+			],
+			columns,
+			ctx,
+		);
+		expect(content).toBe(
+			'Name,Email\n"\'=HYPERLINK(""http://evil.example"",""x"")",\'@SUM(A1)\n\'+1+2,\'-2+3\n\'\tcmd,plain\n',
+		);
+	});
+
+	it('keeps numbers and numeric text as they are', () => {
+		const { content } = csvExporter([{ name: -5, email: '-12.5' }], columns, ctx);
+		expect(content).toBe('Name,Email\n-5,-12.5\n');
+	});
+
 	it('emits only the header row when there are no records', () => {
 		const { content } = csvExporter([], columns, ctx);
 		expect(content).toBe('Name,Email\n');
