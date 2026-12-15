@@ -45,8 +45,25 @@ describe('csvExporter', () => {
 			ctx,
 		);
 		expect(content).toBe(
-			'Name,Email\n"\'=HYPERLINK(""http://evil.example"",""x"")",\'@SUM(A1)\n\'+1+2,\'-2+3\n\'\tcmd,plain\n',
+			'Name,Email\n"\'=HYPERLINK(""http://evil.example"",""x"")",\'@SUM(A1)\n\'+1+2,\'-2+3\n"\'\tcmd",plain\n',
 		);
+	});
+
+	it('neutralises formulas behind leading spaces and full-width signs', () => {
+		const { content } = csvExporter(
+			[
+				{ name: '  =1+1', email: '\u00a0@SUM(A1)' },
+				{ name: '\uff1dcmd()', email: '\uff0b1' },
+			],
+			columns,
+			ctx,
+		);
+		expect(content).toBe("Name,Email\n'  =1+1,'\u00a0@SUM(A1)\n'\uff1dcmd(),'\uff0b1\n");
+	});
+
+	it('quotes fields with semicolons or tabs (other delimiters spreadsheets detect)', () => {
+		const { content } = csvExporter([{ name: 'a;b', email: 'c\td' }], columns, ctx);
+		expect(content).toBe('Name,Email\n"a;b","c\td"\n');
 	});
 
 	it('keeps numbers and numeric text as they are', () => {

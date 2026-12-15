@@ -29,4 +29,5 @@ plugin (no client entry). Resources opt out with `table().exportable(false)`.
 
 The file has the table's columns. Text that Excel, Sheets or LibreOffice would run as a
 formula (starting with `=`, `+`, `-`, `@`, a tab or a carriage return) is prefixed with `'`
-so it opens as plain text; numbers are written as they are.
+so it opens as plain text, also behind leading spaces and in full-width form (`＝ ＋ － ＠`);
+fields with `,`, `;` or a tab are quoted; numbers are written as they are.

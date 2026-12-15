@@ -2,8 +2,12 @@ import type { Exporter } from '@maxal_studio/kratosjs';
 
 /**
  * Escape a single CSV field per RFC 4180: wrap in double quotes when it contains
- * a comma, quote, or newline, doubling any interior quotes.
+ * a comma, semicolon, tab, quote, or newline, doubling any interior quotes.
  */
+// Optional whitespace (any Unicode space or control character), then a formula sign,
+// ASCII or full-width
+const FORMULA_START = /^[\s\u0000-\u001f\u00a0\u2000-\u200b\u3000\ufeff]*[=+\-@\uff1d\uff0b\uff0d\uff20]|^[\t\r]/;
+
 function escapeCsvField(value: unknown): string {
 	if (value === null || value === undefined) {
 		return '';
@@ -21,12 +25,14 @@ function escapeCsvField(value: unknown): string {
 
 	// Formula injection: Excel, Sheets and LibreOffice run a text cell that starts with
 	// = + - @ (or a tab / carriage return) as a formula, e.g. a customer named
-	// "=HYPERLINK(...)". A leading apostrophe makes it plain text. Numbers stay as they are.
-	if (typeof value !== 'number' && /^[=+\-@\t\r]/.test(str) && !/^[-+]?\d+(\.\d+)?$/.test(str)) {
+	// "=HYPERLINK(...)", also behind leading spaces and in full-width form (＝ ＋ － ＠).
+	// A leading apostrophe makes it plain text. Numbers stay as they are.
+	if (typeof value !== 'number' && FORMULA_START.test(str) && !/^[-+]?\d+(\.\d+)?$/.test(str)) {
 		str = `'${str}`;
 	}
 
-	if (/[",\n\r]/.test(str)) {
+	// Quote on , and also ; and tab, which spreadsheets may detect as the delimiter
+	if (/[",;\t\n\r]/.test(str)) {
 		return `"${str.replace(/"/g, '""')}"`;
 	}
 	return str;
