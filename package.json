@@ -28,7 +28,7 @@
     "export"
   ],
   "author": "MaxAl",
-  "license": "ISC",
+  "license": "MIT",
   "peerDependencies": {
     "@maxal_studio/kratosjs": "^4.0.0"
   },

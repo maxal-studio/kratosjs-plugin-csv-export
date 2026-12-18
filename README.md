@@ -31,3 +31,7 @@ The file has the table's columns. Text that Excel, Sheets or LibreOffice would r
 formula (starting with `=`, `+`, `-`, `@`, a tab or a carriage return) is prefixed with `'`
 so it opens as plain text, also behind leading spaces and in full-width form (`＝ ＋ － ＠`);
 fields with `,`, `;` or a tab are quoted; numbers are written as they are.
+
+## License
+
+[MIT](./LICENSE)
