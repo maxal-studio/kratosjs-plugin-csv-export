@@ -38,8 +38,11 @@ plugin (no client entry).
   (5.0) a role sees and runs them only with the resource's `export: true` grant; the rows follow
   the role's columns. Without a permissions plugin every signed-in user who can open the table
   can export it.
-- "Export selected" exports only the selected records the user may open (core answers `403`
-  when one of them is filtered out).
+- "Export selected" exports only the selected records the user may open: a record the
+  resource's `scope` or find hooks keep from the user is left out, and core answers `403` when
+  the panel's data filter (the permissions plugin) refuses one of them.
+- The `csv` exporter writes only resources of the panel: `panel.getExporter('csv')` called with
+  a `resourceSlug` that is not a registered resource answers `403` as well.
 
 The file has the table's columns. Text that Excel, Sheets or LibreOffice would run as a
 formula (starting with `=`, `+`, `-`, `@`, a tab or a carriage return) is prefixed with `'`

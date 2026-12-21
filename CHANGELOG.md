@@ -11,6 +11,8 @@ For KratosJs 5 (`@maxal_studio/kratosjs` `^5.0.0`). For KratosJs 4, stay on `4.x
 - With the permissions plugin 5.0, roles export with the resource's `export: true` grant;
   naming `exportCsv` / `exportCsvSelected` in a role's `actions` no longer grants them.
   (Gamnoid #12)
+- The `csv` exporter refuses a `resourceSlug` that is not a resource of the panel (`403`): code
+  that called `panel.getExporter('csv')` for rows of its own must use `csvExporter` directly.
 
 ### Security
 
