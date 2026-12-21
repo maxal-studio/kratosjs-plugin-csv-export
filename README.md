@@ -9,8 +9,9 @@ resource list can be downloaded as a CSV file. Works on both MongoDB and SQL.
 npm install @maxal_studio/kratosjs-plugin-csv-export
 ```
 
-Version 4 needs `@maxal_studio/kratosjs` `^4.0.0`. For KratosJs 3, install
-`@maxal_studio/kratosjs-plugin-csv-export@3`.
+Version 5 needs `@maxal_studio/kratosjs` `^5.0.0` (and, as an optional peer, the matching
+`@maxal_studio/kratosjs-react` `^5.0.0`). For KratosJs 4, install
+`@maxal_studio/kratosjs-plugin-csv-export@4`.
 
 ## Register
 
@@ -25,7 +26,20 @@ Panel.make("admin")
 ```
 
 The export button appears on every resource table automatically. This is a server-only
-plugin (no client entry). Resources opt out with `table().exportable(false)`.
+plugin (no client entry).
+
+## Who can export
+
+- **Per table:** `table().exportable(false)` removes the buttons, and the exporter refuses that
+  table's rows (`403 export_disabled`), also for a direct `POST /:resource/export`.
+- **Per role:** the **Export** (`exportCsv`) and **Export selected** (`exportCsvSelected`)
+  actions export to `csv` (`exportsTo('csv')`). With the
+  [permissions plugin](https://www.npmjs.com/package/@maxal_studio/kratosjs-plugin-permissions)
+  (5.0) a role sees and runs them only with the resource's `export: true` grant; the rows follow
+  the role's columns. Without a permissions plugin every signed-in user who can open the table
+  can export it.
+- "Export selected" exports only the selected records the user may open (core answers `403`
+  when one of them is filtered out).
 
 The file has the table's columns. Text that Excel, Sheets or LibreOffice would run as a
 formula (starting with `=`, `+`, `-`, `@`, a tab or a carriage return) is prefixed with `'`

@@ -1,4 +1,4 @@
-import { Plugin, Panel, TableBuilder, Action, BulkAction, t } from '@maxal_studio/kratosjs';
+import { Plugin, Panel, TableBuilder, Action, BulkAction, ForbiddenError, t } from '@maxal_studio/kratosjs';
 import { csvExporter } from './csvExporter';
 import en from './lang/en';
 import sq from './lang/sq';
@@ -8,7 +8,12 @@ import sq from './lang/sq';
  *
  * Registers a CSV exporter and, via `TableBuilder.configureUsing()`, adds an
  * "Export" header button and an "Export selected" bulk action to every table in
- * the panel. Resources can opt out with `table().exportable(false)`.
+ * the panel. Resources opt out with `table().exportable(false)`: no buttons, and the
+ * exporter refuses to write such a table's rows (403 `export_disabled`), so a direct
+ * `POST /:resource/export` cannot export it either.
+ *
+ * Both actions export to `csv` (`exportsTo('csv')`): with the permissions plugin a role
+ * needs the resource's `export` grant to see and run them.
  *
  * Backend-only: it relies on the core header-action + download-action support,
  * so no client bundle is required.
@@ -20,7 +25,17 @@ export class CsvExportPlugin extends Plugin {
 
 	register(panel: Panel): void {
 		panel.registerTranslations('csv-export', { en, sq });
-		panel.registerExporter('csv', csvExporter);
+		// A table that opted out is never written, whoever asks
+		const exportable = (slug: string) => {
+			const registered = panel.getResources().get(slug);
+			return !!registered && panel.resourceTable(registered).isExportable();
+		};
+		panel.registerExporter('csv', (rows, columns, ctx) => {
+			if (!exportable(ctx.resourceSlug)) {
+				throw new ForbiddenError(t('csv-export:errors.export_disabled'), { code: 'export_disabled' });
+			}
+			return csvExporter(rows, columns, ctx);
+		});
 
 		TableBuilder.configureUsing(table => {
 			if (!table.isExportable()) {

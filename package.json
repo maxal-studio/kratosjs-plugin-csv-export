@@ -1,6 +1,6 @@
 {
   "name": "@maxal_studio/kratosjs-plugin-csv-export",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "description": "Adds CSV export to every table in a KratosJs panel",
   "main": "./dist/server/index.js",
   "types": "./dist/server/index.d.ts",
@@ -30,7 +30,13 @@
   "author": "MaxAl",
   "license": "MIT",
   "peerDependencies": {
-    "@maxal_studio/kratosjs": "^4.0.0"
+    "@maxal_studio/kratosjs": "^5.0.0",
+    "@maxal_studio/kratosjs-react": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@maxal_studio/kratosjs-react": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "typescript": "^5.9.3",
