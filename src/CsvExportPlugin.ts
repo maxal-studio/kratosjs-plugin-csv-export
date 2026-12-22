@@ -8,9 +8,9 @@ import sq from './lang/sq';
  *
  * Registers a CSV exporter and, via `TableBuilder.configureUsing()`, adds an
  * "Export" header button and an "Export selected" bulk action to every table in
- * the panel. Resources opt out with `table().exportable(false)`: no buttons, and the
- * exporter refuses to write such a table's rows (403 `export_disabled`), so a direct
- * `POST /:resource/export` cannot export it either.
+ * the panel. Resources opt out with `table().exportable(false)`: no buttons, core refuses
+ * `POST /:resource/export` for such a table (403 `export_disabled`), and the exporter refuses
+ * to write its rows with the same answer when called directly.
  *
  * Both actions export to `csv` (`exportsTo('csv')`): with the permissions plugin a role
  * needs the resource's `export` grant to see and run them.
@@ -25,14 +25,16 @@ export class CsvExportPlugin extends Plugin {
 
 	register(panel: Panel): void {
 		panel.registerTranslations('csv-export', { en, sq });
-		// A table that opted out is never written, whoever asks
+		// A table that opted out is never written, whoever asks. Core 5.0 refuses it itself before
+		// any exporter runs (POST /:resource/export); this check stays for code that calls the
+		// exporter directly (panel.getExporter('csv')), with core's answer (its text, status and code)
 		const exportable = (slug: string) => {
 			const registered = panel.getResources().get(slug);
 			return !!registered && panel.resourceTable(registered).isExportable();
 		};
 		panel.registerExporter('csv', (rows, columns, ctx) => {
 			if (!exportable(ctx.resourceSlug)) {
-				throw new ForbiddenError(t('csv-export:errors.export_disabled'), { code: 'export_disabled' });
+				throw new ForbiddenError(t('core:export.disabled'), { code: 'export_disabled' });
 			}
 			return csvExporter(rows, columns, ctx);
 		});

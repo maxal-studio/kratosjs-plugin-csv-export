@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { BaseResource, FormBuilder, Panel, TableBuilder, TextColumn, TextInput } from '@maxal_studio/kratosjs';
+import { BaseResource, FormBuilder, Panel, TableBuilder, TextColumn, TextInput, t } from '@maxal_studio/kratosjs';
 import { CsvExportPlugin } from './CsvExportPlugin';
 
 /**
@@ -59,6 +59,21 @@ describe('exportable(false)', () => {
 		expect(() => exporter([{ value: 'x' }], columns, { resourceSlug: 'secrets', resourceLabel: 'Secret' })).toThrow(
 			expect.objectContaining({ status: 403, code: 'export_disabled' }),
 		);
+	});
+
+	// Core 5.0 refuses such a table itself before any exporter runs (POST /:resource/export,
+	// 403 export_disabled). The plugin keeps its check for code that calls the exporter
+	// directly (panel.getExporter('csv')), with core's answer: same status, code and text
+	it('refuses with the answer core gives (same status, code and text)', () => {
+		const panel = panelWithPlugin();
+		let refused: any;
+		try {
+			panel.getExporter('csv')!([{ value: 'x' }], columns, { resourceSlug: 'secrets', resourceLabel: 'Secret' });
+		} catch (error) {
+			refused = error;
+		}
+		expect(refused).toMatchObject({ status: 403, code: 'export_disabled' });
+		expect(refused.message).toBe(t('core:export.disabled'));
 	});
 
 	it('refuses a resource the panel does not know', () => {

@@ -18,7 +18,9 @@ For KratosJs 5 (`@maxal_studio/kratosjs` `^5.0.0`). For KratosJs 4, stay on `4.x
 
 - A table with `table().exportable(false)` cannot be exported at all: the exporter answers `403
   export_disabled`. Before, only the buttons were gone, and a direct `POST /:resource/export
-  { format: 'csv' }` still downloaded the rows. (Gamnoid #12)
+  { format: 'csv' }` still downloaded the rows. (Gamnoid #12) Core 5.0 refuses such a table
+  itself before any exporter runs; the exporter keeps its check for direct calls, with core's
+  text (`core:export.disabled`; the plugin's `csv-export:errors.export_disabled` key is gone).
 
 ## 4.0.0
 

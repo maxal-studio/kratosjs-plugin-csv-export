@@ -30,8 +30,10 @@ plugin (no client entry).
 
 ## Who can export
 
-- **Per table:** `table().exportable(false)` removes the buttons, and the exporter refuses that
-  table's rows (`403 export_disabled`), also for a direct `POST /:resource/export`.
+- **Per table:** `table().exportable(false)` removes the buttons, and a direct
+  `POST /:resource/export` of that table answers `403 export_disabled` (core 5.0 refuses it
+  before any exporter runs). The exporter refuses that table's rows with the same answer when
+  code calls it directly (`panel.getExporter('csv')`).
 - **Per role:** the **Export** (`exportCsv`) and **Export selected** (`exportCsvSelected`)
   actions export to `csv` (`exportsTo('csv')`). With the
   [permissions plugin](https://www.npmjs.com/package/@maxal_studio/kratosjs-plugin-permissions)
